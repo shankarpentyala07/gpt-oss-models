@@ -1,0 +1,41 @@
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="http://localhost:11434/v1", #local ollama server
+    api_key="ollama", #dummy key
+)
+
+# Chat completion API
+response = client.chat.completions.create(
+    model="gpt-oss:20b",
+
+    messages=[{"role": "user", "content": "Hello, world!"}],
+)
+print(response.choices[0].message.content)
+
+# Using Tools(function calling)
+tools = [
+    {
+        "type": "function",
+        "function": {
+            "name": "get_weather",
+            "description": "Get current weather in a given city",
+            "parameters" : {
+                "type": "object",
+                "properties": {"city" : {"type": "string"}},
+                "required": ["city"]
+            },
+        },
+    }
+ ]
+
+response = client.chat.completions.create(
+    model="gpt-oss:20b",
+    messages = [{"role": "user", "content": "whats the weather in SanJose right now?"}],
+    tools = tools
+ )
+
+print(response.choices[0].message)
+
+
+
